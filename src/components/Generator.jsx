@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import SectionWrapper from './SectionWrapper'
 import { WORKOUTS } from '../utils/swoldier'
 import { SCHEMES } from '../utils/swoldier'
+import { generateWorkout } from '../utils/swoldier'
 import Button from './Button'
 
 function Header(props){
@@ -17,7 +18,8 @@ function Header(props){
     )
 }
 
-export default function Generator() {
+export default function Generator(props) {
+    const { setWorkout } = props
     const [showModal, setShowModal] = useState(false)
     const [poison, setPoison] = useState('individual')
     const [muscles, setMuscles] = useState([])
@@ -25,6 +27,16 @@ export default function Generator() {
 
     function toggleModal(){
         setShowModal(!showModal)
+    }
+
+    function handleGenerateWorkout(){
+        if (muscles.length === 0) return
+        setWorkout(generateWorkout(poison, muscles, goal))
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                document.getElementById('workout')?.scrollIntoView({ behavior: 'smooth' })
+            })
+        })
     }
 
     function updateMuscles(muscleGroup){
@@ -55,7 +67,7 @@ export default function Generator() {
 
     return (
 
-    <SectionWrapper header={"generate your workout"} title={['It\'s', 'that', 'easy']}>
+    <SectionWrapper id={"generator"} header={"generate your workout"} title={['It\'s', 'that', 'easy']}>
         <Header index={"01"} title={"Choose your workout type"} description={"Select your workout Split."} />
         <div className='grid grid-cols-2 sm:grid-cols-4 gap-4'>
             {Object.keys(WORKOUTS).map((type, typeIndex) => {
@@ -103,7 +115,7 @@ export default function Generator() {
                 )
             })}
         </div>
-        <Button text={"generate workout"}></Button>
+        <Button text={"generate workout"} onClick={handleGenerateWorkout} disabled={muscles.length === 0}></Button>
     </SectionWrapper>
 
 

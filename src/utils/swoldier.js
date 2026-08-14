@@ -1777,6 +1777,62 @@ export const EXERCISES = {
 
 
 
+function shuffle(array) {
+    const copy = [...array]
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    return copy
+}
+
+export function generateWorkout(poison, muscles, goal) {
+    const targetMuscles = poison === 'individual' ? muscles : WORKOUTS[poison][muscles[0]]
+    const { repRanges, ratio, rest } = SCHEMES[goal]
+    const [compoundCount, accessoryCount] = ratio
+    const usedExercises = new Set()
+    const workout = []
+
+    targetMuscles.forEach(muscle => {
+        const pool = Object.entries(EXERCISES).filter(([name, exercise]) =>
+            exercise.muscles.includes(muscle) &&
+            exercise.meta.environment.includes('gym') &&
+            !usedExercises.has(name)
+        )
+
+        const compounds = shuffle(pool.filter(([, exercise]) => exercise.type === 'compound')).slice(0, compoundCount)
+        const accessories = shuffle(pool.filter(([, exercise]) => exercise.type === 'accessory')).slice(0, accessoryCount)
+
+        ;[...compounds, ...accessories].forEach(([name, exercise]) => {
+            usedExercises.add(name)
+
+            let variantName = null
+            let variantDescription = null
+            if (exercise.variants) {
+                const variantKeys = Object.keys(exercise.variants)
+                variantName = variantKeys[Math.floor(Math.random() * variantKeys.length)]
+                variantDescription = exercise.variants[variantName]
+            }
+
+            workout.push({
+                name: name.replaceAll('_', ' '),
+                muscle,
+                type: exercise.type,
+                variant: variantName ? variantName.replaceAll('_', ' ') : null,
+                variantDescription,
+                description: exercise.description,
+                substitutes: exercise.substitutes,
+                sets: 3,
+                reps: Math.floor(Math.random() * (repRanges[1] - repRanges[0] + 1)) + repRanges[0],
+                rest: exercise.type === 'compound' ? rest[0] : rest[1],
+                tempo: TEMPOS[Math.floor(Math.random() * TEMPOS.length)]
+            })
+        })
+    })
+
+    return workout
+}
+
 // module.exports = { tempos, workouts, exercises, schemes }
 //info page
 //tempos
